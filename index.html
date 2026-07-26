@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProTask - Advanced Project Management Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-tasks"></i> ProTask
+            </div>
+            <div class="nav-controls">
+                <button id="themeToggle" class="theme-btn" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="syncBtn" class="sync-btn" title="Sync Data">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-section">
+            <h3>Quick Stats</h3>
+            <div class="stats-box">
+                <div class="stat-item">
+                    <span class="stat-label">Total Tasks</span>
+                    <span class="stat-value" id="totalTasks">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Completed</span>
+                    <span class="stat-value" id="completedTasks">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">In Progress</span>
+                    <span class="stat-value" id="inProgressTasks">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Overdue</span>
+                    <span class="stat-value danger" id="overdueTasks">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Filter by Project</h3>
+            <div id="projectFilter" class="project-filter">
+                <label class="filter-item active" data-filter="all">
+                    <input type="radio" name="project" checked>
+                    <span>All Projects</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Filter by Status</h3>
+            <div class="status-filter">
+                <label class="filter-item active" data-filter="all-status">
+                    <input type="checkbox" name="status" checked>
+                    <span>All Status</span>
+                </label>
+                <label class="filter-item">
+                    <input type="checkbox" name="status" value="todo">
+                    <span>To Do</span>
+                </label>
+                <label class="filter-item">
+                    <input type="checkbox" name="status" value="in-progress">
+                    <span>In Progress</span>
+                </label>
+                <label class="filter-item">
+                    <input type="checkbox" name="status" value="completed">
+                    <span>Completed</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header Section -->
+        <div class="header-section">
+            <h1>Project Management Dashboard</h1>
+            <div class="header-controls">
+                <button id="exportBtn" class="btn btn-secondary">
+                    <i class="fas fa-download"></i> Export
+                </button>
+                <button id="clearBtn" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Clear All
+                </button>
+            </div>
+        </div>
+
+        <!-- Search & Add Section -->
+        <div class="search-add-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search tasks...">
+            </div>
+            <button id="addTaskBtn" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Task
+            </button>
+        </div>
+
+        <!-- Task Creation Form -->
+        <div id="taskFormModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Create New Task</h2>
+                    <button class="close-btn" id="closeFormBtn">&times;</button>
+                </div>
+                <form id="taskForm">
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label>Task Title *</label>
+                            <input type="text" id="taskTitle" required placeholder="Enter task title">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Project *</label>
+                            <select id="taskProject" required>
+                                <option value="">Select Project</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority *</label>
+                            <select id="taskPriority" required>
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="urgent">Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="taskStatus">
+                                <option value="todo" selected>To Do</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Due Date</label>
+                            <input type="date" id="taskDueDate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label>Description</label>
+                            <textarea id="taskDescription" placeholder="Enter task description..." rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Assignee</label>
+                            <input type="text" id="taskAssignee" placeholder="Assign to...">
+                        </div>
+                        <div class="form-group">
+                            <label>Estimated Hours</label>
+                            <input type="number" id="taskEstHours" min="0" step="0.5" placeholder="Hours">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="cancelFormBtn" class="btn btn-secondary">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Task</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Project Management Modal -->
+        <div id="projectModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Manage Projects</h2>
+                    <button class="close-btn" id="closeProjectBtn">&times;</button>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full-width">
+                        <label>New Project Name</label>
+                        <input type="text" id="projectName" placeholder="Enter project name">
+                    </div>
+                </div>
+                <button id="addProjectBtn" class="btn btn-primary full-width">Add Project</button>
+                <div id="projectList" class="project-list"></div>
+            </div>
+        </div>
+
+        <!-- Tasks View -->
+        <div class="tasks-container">
+            <!-- Kanban Board View -->
+            <div id="kanbanView" class="kanban-board">
+                <div class="kanban-column" data-status="todo">
+                    <div class="column-header">
+                        <h3>To Do</h3>
+                        <span class="task-count">0</span>
+                    </div>
+                    <div class="tasks-list" data-status="todo"></div>
+                </div>
+                <div class="kanban-column" data-status="in-progress">
+                    <div class="column-header">
+                        <h3>In Progress</h3>
+                        <span class="task-count">0</span>
+                    </div>
+                    <div class="tasks-list" data-status="in-progress"></div>
+                </div>
+                <div class="kanban-column" data-status="completed">
+                    <div class="column-header">
+                        <h3>Completed</h3>
+                        <span class="task-count">0</span>
+                    </div>
+                    <div class="tasks-list" data-status="completed"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Details Modal -->
+        <div id="taskDetailsModal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="detailsTitle">Task Details</h2>
+                    <button class="close-btn" id="closeDetailsBtn">&times;</button>
+                </div>
+                <div id="taskDetails" class="task-details-content"></div>
+                <div class="modal-actions">
+                    <button id="editTaskBtn" class="btn btn-secondary">Edit</button>
+                    <button id="deleteTaskBtn" class="btn btn-danger">Delete</button>
+                    <button id="closeDetailsActionBtn" class="btn btn-primary">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification" class="notification hidden"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
